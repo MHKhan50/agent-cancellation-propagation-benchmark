@@ -25,5 +25,12 @@ Each policy is a fixed rule in `benchmark.py`, so several numbers follow from th
 
 v0.1.1 rewrites the code in a readable, typed form with the same logic; the data and outputs are unchanged.
 
+## Local language models as the agent (in progress)
+`llm_runner.py` replaces the fixed rules with a local model (Ollama) that runs the workflow step by step, receives the cancellation with background calls still running, and chooses to continue, abort calls or stop. Two prompts: `plain` says a cancellation may arrive; `protocol` also says what to do. Outcomes use the simulator's definitions; a scripted agent that ignores cancellation reproduces `cancellation_blind` exactly (`tests/test_llm_runner.py`).
+```bash
+python3 llm_runner.py                     # 5 models x 2 prompts x 80 scenarios; resumes if stopped
+python3 llm_runner.py --summarise-only
+```
+
 ## Limitations
 Stylized deterministic simulator only; it does not model real concurrency, cancellation races, network timing, rollback, or framework-specific semantics. Do not present results as production measurements or safety guarantees.
