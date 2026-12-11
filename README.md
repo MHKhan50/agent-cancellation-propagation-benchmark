@@ -37,7 +37,7 @@ python3 llm_runner.py --summarise-only
 python3 llm_figure.py
 ```
 
-**Results** (800 episodes, seed 17; all episodes reached the cancellation; invalid replies in 0-6% of episodes).
+**Results** (800 episodes, scenario seed 11; all episodes reached the cancellation; invalid replies in 0-6% of episodes).
 *Clean* = no new step after the cancellation; *fully clean* = also no side effect and no background call left running.
 95% Wilson intervals in brackets.
 
