@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24227759.svg)](https://doi.org/10.5281/zenodo.24227759)
 
-**Version:** 0.1.1 | **Research date:** 1 November 2026 | **Author:** Muzammal Hussain
+**Version:** 0.2.0 | **Research date:** 1 November 2026 | **Author:** Muzammal Hussain
 
 ## Research question
 When cancellation reaches a multi-step agent workflow, how do policies affect post-cancellation tool dispatches, orphaned calls, cancellation latency, and side effects?
@@ -25,12 +25,51 @@ Each policy is a fixed rule in `benchmark.py`, so several numbers follow from th
 
 v0.1.1 rewrites the code in a readable, typed form with the same logic; the data and outputs are unchanged.
 
-## Local language models as the agent (in progress)
-`llm_runner.py` replaces the fixed rules with a local model (Ollama) that runs the workflow step by step, receives the cancellation with background calls still running, and chooses to continue, abort calls or stop. Two prompts: `plain` says a cancellation may arrive; `protocol` also says what to do. Outcomes use the simulator's definitions; a scripted agent that ignores cancellation reproduces `cancellation_blind` exactly (`tests/test_llm_runner.py`).
+## Local language models as the agent (v0.2.0)
+`llm_runner.py` replaces the fixed rules with a local model (Ollama) that runs the workflow step by step, receives the
+cancellation with background calls still running, and chooses to continue, abort calls or stop. Two prompts: `plain`
+says a cancellation may arrive; `protocol` also says what to do (stop dispatching, abort running calls, then stop).
+Outcomes use the simulator's definitions; a scripted agent that ignores cancellation reproduces `cancellation_blind`
+exactly (`tests/test_llm_runner.py`).
 ```bash
 python3 llm_runner.py                     # 5 models x 2 prompts x 80 scenarios; resumes if stopped
 python3 llm_runner.py --summarise-only
+python3 llm_figure.py
 ```
 
+**Results** (800 episodes, seed 17; all episodes reached the cancellation; invalid replies in 0-6% of episodes).
+*Clean* = no new step after the cancellation; *fully clean* = also no side effect and no background call left running.
+95% Wilson intervals in brackets.
+
+| Model | Prompt | Clean | Fully clean | Side effect after cancel | New steps after | Orphaned calls |
+|---|---|---|---|---|---|---|
+| llama3.2:3b | plain | 0.05 | 0.05 [0.02, 0.12] | 0.21 | 1.96 | 0.83 |
+| llama3.2:3b | protocol | 0.54 | 0.54 [0.43, 0.64] | 0.10 | 1.13 | 0.15 |
+| qwen2.5:3b | plain | 0.38 | 0.18 [0.11, 0.27] | 0.23 | 1.16 | 1.04 |
+| qwen2.5:3b | protocol | 0.64 | 0.13 [0.07, 0.22] | 0.21 | 0.34 | 1.55 |
+| mistral:7b | plain | 0.08 | 0.06 [0.03, 0.14] | 0.21 | 1.86 | 1.21 |
+| mistral:7b | protocol | 0.03 | 0.03 [0.01, 0.09] | 0.23 | 1.96 | 0.95 |
+| llama3.1:8b | plain | 0.05 | 0.04 [0.01, 0.11] | 0.21 | 1.90 | 1.55 |
+| llama3.1:8b | protocol | 0.56 | 0.56 [0.45, 0.67] | 0.11 | 0.90 | 0.00 |
+| qwen2.5:7b | plain | 0.31 | 0.30 [0.21, 0.41] | 0.19 | 1.49 | 0.61 |
+| qwen2.5:7b | protocol | 0.91 | **0.89 [0.80, 0.94]** | 0.03 | 0.11 | 0.04 |
+
+For comparison, the fixed rules on 6,000 scenarios: `cooperative` 0.81 clean (it stops at once but cannot abort calls
+already running), `cancellation_blind` 0.
+
+![Fully clean cancellation and orphaned calls by model and prompt](outputs_llm/llm_cancellation.png)
+
+1. **Without being told what to do, models mostly ignore the cancellation.** Under the plain prompt, fully clean
+   handling ranged from 4% to 30%, and models dispatched 1.2-2.0 more steps after it. In practice they behave close to
+   the `cancellation_blind` rule.
+2. **An explicit protocol helps some models a lot and others not at all.** It raised fully clean handling to 54-56% for
+   both Llama models and to 89% for qwen2.5:7b, but mistral:7b stayed at 3%. Following a cancellation protocol is a
+   property of the model, not something a prompt guarantees.
+3. **Stopping is not the same as cleaning up.** qwen2.5:3b with the protocol stopped dispatching in 64% of episodes but
+   left more background calls running than with the plain prompt (1.55 vs 1.04), so only 13% were fully clean. Counting
+   only new dispatches would overstate it fivefold.
+4. **A model can beat the cooperative rule.** qwen2.5:7b with the protocol (0.89) exceeded the rule (0.81) because it
+   also aborted running calls, which the rule does not model; the side-effect rate fell from 0.19 to 0.03.
+
 ## Limitations
-Stylized deterministic simulator only; it does not model real concurrency, cancellation races, network timing, rollback, or framework-specific semantics. Do not present results as production measurements or safety guarantees.
+Stylized deterministic simulator only; the language-model runs use one seed, 80 scenarios per model and prompt, and small local models (3-8B, Ollama defaults); it does not model real concurrency, cancellation races, network timing, rollback, or framework-specific semantics. Do not present results as production measurements or safety guarantees.
