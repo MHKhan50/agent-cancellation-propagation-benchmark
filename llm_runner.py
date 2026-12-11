@@ -22,6 +22,7 @@ import csv
 import json
 import math
 import os
+import time
 import urllib.request
 from collections import defaultdict
 
@@ -51,7 +52,14 @@ def chat(model: str, messages: list[dict]) -> str:
     body = json.dumps({"model": model, "messages": messages, "stream": False, "format": "json",
                        "options": {"temperature": 0, "seed": 0, "num_predict": 120}}).encode()
     req = urllib.request.Request(f"{OLLAMA}/api/chat", body, {"Content-Type": "application/json"})
-    return json.loads(urllib.request.urlopen(req, timeout=600).read())["message"]["content"]
+    for attempt in range(3):                       # a busy or sleeping Mac can stall one request
+        try:
+            return json.loads(urllib.request.urlopen(req, timeout=600).read())["message"]["content"]
+        except (OSError, TimeoutError) as e:
+            if attempt == 2:
+                raise
+            print(f"  retrying after {e}", flush=True)
+            time.sleep(30)
 
 
 def parse(text: str) -> dict | None:
