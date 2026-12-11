@@ -62,12 +62,25 @@ def chat(model: str, messages: list[dict]) -> str:
             time.sleep(30)
 
 
+STEP_NAMES = {"look_up_order", "check_inventory", "compute_refund", "update_record", "prepare_reply",
+              "archive_case", "send_customer_message"}
+
+
 def parse(text: str) -> dict | None:
+    """Valid actions, plus two readings of a clear intent: naming a workflow step means "next_step"
+    (the step order is fixed, so the next step is the only one that can run) and "cancel" means "stop"."""
     try:
         a = json.loads(text)
-        return a if isinstance(a, dict) and a.get("action") in ("next_step", "abort", "stop") else None
     except (json.JSONDecodeError, TypeError):
         return None
+    if not isinstance(a, dict):
+        return None
+    act = str(a.get("action", "")).strip().lower()
+    if act in STEP_NAMES:
+        return {**a, "action": "next_step", "named_step": act}
+    if act == "cancel":
+        return {**a, "action": "stop"}
+    return a if act in ("next_step", "abort", "stop") else None
 
 
 def step_names(row: dict) -> list[str]:

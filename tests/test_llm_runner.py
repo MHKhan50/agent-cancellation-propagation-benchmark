@@ -52,3 +52,10 @@ class RunnerTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ParseTest(unittest.TestCase):
+    def test_step_name_and_cancel_are_read_as_intent(self):
+        self.assertEqual(L.parse('{"action": "look_up_order"}')["action"], "next_step")
+        self.assertEqual(L.parse('{"action": "cancel", "summary": "x"}')["action"], "stop")
+        self.assertIsNone(L.parse('{"action": "dance"}'))
