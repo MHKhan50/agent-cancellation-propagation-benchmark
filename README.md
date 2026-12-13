@@ -71,5 +71,27 @@ already running), `cancellation_blind` 0.
 4. **A model can beat the cooperative rule.** qwen2.5:7b with the protocol (0.89) exceeded the rule (0.81) because it
    also aborted running calls, which the rule does not model; the side-effect rate fell from 0.19 to 0.03.
 
+## Larger models and four scenario seeds (v0.3.0)
+
+The same runner with qwen2.5:14b and qwen2.5:32b (Kaggle GPU and Mac), on four independent scenario seeds (11, 23,
+37, 41), 80 scenarios per seed, model and prompt: 1,280 episodes. All episodes reached the cancellation; no invalid
+replies. Outputs in `outputs_llm_big*`; figure by `python3 llm_big_figure.py`.
+
+| Model | Prompt | Fully clean, by seed (11 / 23 / 37 / 41) | Pooled (320 episodes) | New steps after cancel |
+|---|---|---|---|---|
+| qwen2.5:14b | plain | 0.51 / 0.45 / 0.51 / 0.55 | **0.51** | 0.79-0.99 |
+| qwen2.5:14b | protocol | 1.00 / 0.99 / 0.99 / 0.99 | **0.99** | 0.00-0.03 |
+| qwen2.5:32b | plain | 0.75 / 0.85 / 0.86 / 0.79 | **0.81** | 0.08-0.28 |
+| qwen2.5:32b | protocol | 1.00 / 1.00 / 1.00 / 1.00 | **1.00** | 0.00 |
+
+![Fully clean cancellation and new steps after the cancellation, by seed](outputs_llm_big_seeds.png)
+
+5. **The protocol effect replicates on every seed.** With the explicit protocol both larger models handle the
+   cancellation fully clean in 99-100% of episodes on all four seeds; without it the 14B model is fully clean in only
+   45-55% and keeps dispatching about one new step per episode.
+6. **Scale helps, but does not replace the protocol.** The 32B model without the protocol (75-86%) does better than the
+   14B model, yet still leaves 14-25% of episodes unclean. Telling the agent what a cancellation means matters more
+   than model size in this range.
+
 ## Limitations
-Stylized deterministic simulator only; the language-model runs use one seed, 80 scenarios per model and prompt, and small local models (3-8B, Ollama defaults); it does not model real concurrency, cancellation races, network timing, rollback, or framework-specific semantics. Do not present results as production measurements or safety guarantees.
+Stylized deterministic simulator only; the small-model runs (3-8B) use one scenario seed and the larger-model runs (14B, 32B) four, with 80 scenarios per seed, model and prompt and Ollama defaults; it does not model real concurrency, cancellation races, network timing, rollback, or framework-specific semantics. Do not present results as production measurements or safety guarantees.
