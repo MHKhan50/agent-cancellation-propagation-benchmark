@@ -13,8 +13,9 @@ repository-code: "https://github.com/MHKhan50/agent-cancellation-propagation-ben
 license: MIT
 abstract: >-
   A simulator of multi-step tool-using agents that receive a cancellation while background calls are still running,
-  with local language models as the agent. Small models (3-8B) mostly ignore the cancellation unless given an explicit
-  protocol, and even then results depend on the model. With qwen2.5:14b and qwen2.5:32b over four scenario seeds
+  with local language models as the agent. Over three scenario seeds, small models (3-9B) mostly ignore the
+  cancellation unless given an explicit protocol, and even then results depend on the model (mistral:7b 4%,
+  qwen2.5:7b 89% fully clean). With qwen2.5:14b and qwen2.5:32b over four scenario seeds
   (1,280 episodes), the protocol makes handling fully clean in 99-100% of episodes on every seed, against 51% (14B)
   and 81% (32B) without it.
 keywords:
