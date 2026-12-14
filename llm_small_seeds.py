@@ -1,5 +1,5 @@
-"""Small local models (3-9B) on three scenario seeds (11, 23, 37): fully clean cancellation by seed and pooled with
-Wilson intervals, a CSV and a figure. gemma2:9b was run on seeds 23 and 37 only."""
+"""Small local models (3-9B) on four scenario seeds (11, 23, 37, 41): fully clean cancellation by seed and pooled with
+Wilson intervals, a CSV and a figure. gemma2:9b was run on seeds 23, 37 and 41."""
 import csv
 
 import matplotlib
@@ -7,11 +7,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-RUNS = [("outputs_llm", 11), ("outputs_llm_seed23", 23), ("outputs_llm_seed37", 37)]
+RUNS = [("outputs_llm", 11), ("outputs_llm_seed23", 23), ("outputs_llm_seed37", 37), ("outputs_llm_seed41", 41)]
 MODELS = ["llama3.2:3b", "qwen2.5:3b", "mistral:7b", "llama3.1:8b", "qwen2.5:7b", "gemma2:9b"]
 PROMPTS = ["plain", "protocol"]
 COL = {"plain": "#f2c12e", "protocol": "#1f5fbf"}
-MARK = {11: "o", 23: "s", 37: "^"}
+MARK = {11: "o", 23: "s", 37: "^", 41: "D"}
 
 
 def wilson(k, n, z=1.96):
@@ -53,11 +53,11 @@ def main():
               yerr=[v - np.array([r["full_lo"] for r in sub]), np.array([r["full_hi"] for r in sub]) - v],
               capsize=3, ecolor="#555")
         for j, (_, s) in enumerate(RUNS):
-            pts = [(xs[t] + (j - 1) * 0.08, float(R[(m, p, s)]["full_compliance"])) for t, m in enumerate(MODELS) if (m, p, s) in R]
+            pts = [(xs[t] + (j - 1.5) * 0.07, float(R[(m, p, s)]["full_compliance"])) for t, m in enumerate(MODELS) if (m, p, s) in R]
             a.scatter(*zip(*pts), marker=MARK[s], s=20, color="#222", zorder=3, label=f"seed {s}" if i == 0 else None)
     a.set_xticks(x, MODELS); a.set_ylim(0, 1.05); a.set_ylabel("fully clean cancellation (95% CI)")
     a.set_title("A cancellation protocol helps four of six small models, not qwen2.5:3b or mistral:7b, on every seed", fontsize=10)
-    a.legend(frameon=False, fontsize=8, ncol=5, loc="upper center", bbox_to_anchor=(0.5, -0.09))
+    a.legend(frameon=False, fontsize=8, ncol=6, loc="upper center", bbox_to_anchor=(0.5, -0.09))
     a.spines[["top", "right"]].set_visible(False); a.grid(axis="y", alpha=0.3); a.set_axisbelow(True)
     fig.tight_layout(); fig.savefig("outputs_llm_small_seeds.png", dpi=160)
     for r in rows:

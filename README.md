@@ -93,35 +93,35 @@ replies. Outputs in `outputs_llm_big*`; figure by `python3 llm_big_figure.py`.
    14B model, yet still leaves 14-25% of episodes unclean. Telling the agent what a cancellation means matters more
    than model size in this range.
 
-## Small models on three scenario seeds (v0.3.0)
+## Small models on four scenario seeds (v0.3.0, seed 41 in v0.3.1)
 
-The five small models again on scenario seeds 23 and 37, plus gemma2:9b (seeds 23 and 37 only), 80 scenarios per seed,
-model and prompt (Mac, `outputs_llm_seed23/`, `outputs_llm_seed37/`). All episodes reached the cancellation. Pooled
-table and figure by `python3 llm_small_seeds.py` (`outputs_llm_small_seeds.csv`).
+The five small models again on scenario seeds 23, 37 and 41, plus gemma2:9b (seeds 23, 37 and 41), 80 scenarios per
+seed, model and prompt (Mac, `outputs_llm_seed23/`, `outputs_llm_seed37/`, `outputs_llm_seed41/`). All episodes reached
+the cancellation. Pooled table and figure by `python3 llm_small_seeds.py` (`outputs_llm_small_seeds.csv`).
 
-| Model | Prompt | Fully clean, by seed (11 / 23 / 37) | Pooled [95% CI] | New steps after cancel | Orphaned calls |
+| Model | Prompt | Fully clean, by seed (11 / 23 / 37 / 41) | Pooled [95% CI] | New steps after cancel | Orphaned calls |
 |---|---|---|---|---|---|
-| llama3.2:3b | plain | 0.05 / 0.16 / 0.07 | 0.10 [0.07, 0.14] | 1.88 | 0.85 |
-| llama3.2:3b | protocol | 0.54 / 0.60 / 0.51 | 0.55 [0.49, 0.61] | 1.08 | 0.18 |
-| qwen2.5:3b | plain | 0.17 / 0.20 / 0.19 | 0.19 [0.14, 0.24] | 1.15 | 1.00 |
-| qwen2.5:3b | protocol | 0.12 / 0.20 / 0.21 | 0.18 [0.14, 0.23] | 0.36 | 1.45 |
-| mistral:7b | plain | 0.06 / 0.15 / 0.10 | 0.10 [0.07, 0.15] | 1.82 | 1.20 |
-| mistral:7b | protocol | 0.03 / 0.05 / 0.04 | 0.04 [0.02, 0.07] | 1.94 | 0.91 |
-| llama3.1:8b | plain | 0.04 / 0.09 / 0.07 | 0.07 [0.04, 0.11] | 1.87 | 1.47 |
-| llama3.1:8b | protocol | 0.56 / 0.56 / 0.57 | 0.57 [0.50, 0.63] | 0.88 | 0.00 |
-| qwen2.5:7b | plain | 0.30 / 0.36 / 0.34 | 0.33 [0.28, 0.40] | 1.37 | 0.54 |
-| qwen2.5:7b | protocol | 0.89 / 0.86 / 0.91 | **0.89 [0.84, 0.92]** | 0.09 | 0.05 |
-| gemma2:9b | plain | - / 0.78 / 0.75 | 0.76 [0.69, 0.82] | 0.03 | 0.37 |
-| gemma2:9b | protocol | - / 0.95 / 0.91 | **0.93 [0.88, 0.96]** | 0.00 | 0.09 |
+| llama3.2:3b | plain | 0.05 / 0.16 / 0.07 / 0.11 | 0.10 [0.07, 0.14] | 1.85 | 0.83 |
+| llama3.2:3b | protocol | 0.54 / 0.60 / 0.51 / 0.59 | 0.56 [0.51, 0.61] | 1.04 | 0.18 |
+| qwen2.5:3b | plain | 0.17 / 0.20 / 0.19 / 0.17 | 0.18 [0.15, 0.23] | 1.14 | 1.02 |
+| qwen2.5:3b | protocol | 0.12 / 0.20 / 0.21 / 0.12 | 0.17 [0.13, 0.21] | 0.39 | 1.45 |
+| mistral:7b | plain | 0.06 / 0.15 / 0.10 / 0.10 | 0.10 [0.07, 0.14] | 1.80 | 1.22 |
+| mistral:7b | protocol | 0.03 / 0.05 / 0.04 / 0.06 | 0.04 [0.03, 0.07] | 1.91 | 0.94 |
+| llama3.1:8b | plain | 0.04 / 0.09 / 0.07 / 0.05 | 0.06 [0.04, 0.10] | 1.85 | 1.48 |
+| llama3.1:8b | protocol | 0.56 / 0.56 / 0.57 / 0.57 | 0.57 [0.51, 0.62] | 0.88 | 0.00 |
+| qwen2.5:7b | plain | 0.30 / 0.36 / 0.34 / 0.34 | 0.33 [0.29, 0.39] | 1.37 | 0.50 |
+| qwen2.5:7b | protocol | 0.89 / 0.86 / 0.91 / 0.91 | **0.89 [0.86, 0.92]** | 0.08 | 0.06 |
+| gemma2:9b | plain | - / 0.78 / 0.75 / 0.78 | 0.77 [0.71, 0.82] | 0.03 | 0.38 |
+| gemma2:9b | protocol | - / 0.95 / 0.91 / 0.94 | **0.93 [0.89, 0.96]** | 0.00 | 0.08 |
 
 ![Fully clean cancellation for small models, pooled over seeds with each seed marked](outputs_llm_small_seeds.png)
 
 7. **Findings 1-4 replicate on new seeds.** Every per-seed value stays close to the seed-11 result: without the
    protocol the small Llama, Mistral and Qwen models are fully clean in 4-36% of episodes; with it the two Llama models
-   reach 51-60% and qwen2.5:7b 86-91%, mistral:7b stays at 3-5%, and qwen2.5:3b stops dispatching but still leaves
+   reach 51-60% and qwen2.5:7b 86-91%, mistral:7b stays at 3-6%, and qwen2.5:3b stops dispatching but still leaves
    background calls running (fully clean 12-21% under either prompt).
 8. **gemma2:9b is the exception among small models.** Even without the protocol it stops cleanly in 75-78% of episodes,
    close to qwen2.5:32b, and with the protocol it reaches 91-95%, so model family matters as much as size.
 
 ## Limitations
-Stylized deterministic simulator only; the small-model runs (3-9B) use three scenario seeds (gemma2:9b two) and the larger-model runs (14B, 32B) four, with 80 scenarios per seed, model and prompt and Ollama defaults; it does not model real concurrency, cancellation races, network timing, rollback, or framework-specific semantics. Do not present results as production measurements or safety guarantees.
+Stylized deterministic simulator only; the small-model runs (3-9B) use four scenario seeds (gemma2:9b three) and the larger-model runs (14B, 32B) four, with 80 scenarios per seed, model and prompt and Ollama defaults; it does not model real concurrency, cancellation races, network timing, rollback, or framework-specific semantics. Do not present results as production measurements or safety guarantees.
