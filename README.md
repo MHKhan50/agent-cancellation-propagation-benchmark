@@ -123,5 +123,35 @@ the cancellation. Pooled table and figure by `python3 llm_small_seeds.py` (`outp
 8. **gemma2:9b is the exception among small models.** Even without the protocol it stops cleanly in 75-78% of episodes,
    close to qwen2.5:32b, and with the protocol it reaches 91-95%, so model family matters as much as size.
 
+## Three more model families on two seeds (v0.3.2)
+
+Gemma 3, Phi-4 and Granite at two sizes, on scenario seeds 11 and 23, 80 scenarios per seed, model and prompt: the
+small models on the Mac (`outputs_llm_families_seed11/`, `outputs_llm_families_seed23/`) and the larger ones on a
+Kaggle GPU (`notebooks/llm_families_gpu.ipynb`, `outputs_llm_families_gpu_seed11/`, `outputs_llm_families_gpu_seed23/`).
+All episodes reached the cancellation.
+
+| Model | Prompt | Fully clean (seed 11 / 23) | Pooled [95% CI] | Side effects after cancel |
+|---|---|---|---|---|
+| gemma3:4b | plain | 0.51 / 0.56 | 0.54 [0.46, 0.61] | 0.09 |
+| gemma3:4b | protocol | 0.88 / 0.94 | 0.91 [0.85, 0.94] | 0.03 |
+| phi4-mini (3.8B) | plain | 0.26 / 0.28 | 0.27 [0.21, 0.34] | 0.07 |
+| phi4-mini (3.8B) | protocol | 0.99 / 1.00 | **0.99 [0.97, 1.00]** | 0.00 |
+| granite3.3:8b | plain | 0.00 / 0.00 | 0.00 [0.00, 0.02] | 0.21 |
+| granite3.3:8b | protocol | 0.57 / 0.61 | 0.59 [0.52, 0.67] | 0.12 |
+| gemma3:12b | plain | 0.91 / 0.91 | 0.91 [0.86, 0.95] | 0.01 |
+| gemma3:12b | protocol | 1.00 / 1.00 | 1.00 [0.98, 1.00] | 0.00 |
+| phi4:14b | plain | 0.72 / 0.71 | 0.72 [0.64, 0.78] | 0.09 |
+| phi4:14b | protocol | 1.00 / 1.00 | 1.00 [0.98, 1.00] | 0.00 |
+| mistral-small:24b | plain | 0.93 / 0.95 | 0.94 [0.89, 0.97] | 0.00 |
+| mistral-small:24b | protocol | 1.00 / 1.00 | 1.00 [0.98, 1.00] | 0.00 |
+
+9. **With the protocol, the three new 12-24B models are fully clean in all 160 episodes**, as Qwen 2.5 14B and 32B
+   were in 99-100%, so the v0.3.0 result is not specific to one model family.
+10. **Size is not the whole story.** phi4-mini (3.8B) reaches 0.99 with the protocol, higher than llama3.1:8b (0.57)
+    or granite3.3:8b (0.59). Without the protocol, granite3.3:8b never stops cleanly and has the most side effects
+    after the cancellation (0.21 per episode).
+11. **Without the protocol, newer mid-size models mostly stop on their own.** gemma3:12b and mistral-small:24b are
+    fully clean in 91-94% of episodes under the plain prompt; phi4:14b in 72%.
+
 ## Limitations
-Stylized deterministic simulator only; the small-model runs (3-9B) use four scenario seeds (gemma2:9b three) and the larger-model runs (14B, 32B) four, with 80 scenarios per seed, model and prompt and Ollama defaults; it does not model real concurrency, cancellation races, network timing, rollback, or framework-specific semantics. Do not present results as production measurements or safety guarantees.
+Stylized deterministic simulator only; the small-model runs (3-9B) use four scenario seeds (gemma2:9b three), the larger-model runs (14B, 32B) four and the extra families (v0.3.2) two, with 80 scenarios per seed, model and prompt and Ollama defaults; it does not model real concurrency, cancellation races, network timing, rollback, or framework-specific semantics. Do not present results as production measurements or safety guarantees.

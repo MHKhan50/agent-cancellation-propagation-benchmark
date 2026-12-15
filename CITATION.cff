@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "Agent Cancellation Propagation Benchmark (ACPB)"
-version: "0.3.1"
+version: "0.3.2"
 doi: 10.5281/zenodo.24227759
-date-released: 2026-12-14
+date-released: 2026-12-15
 type: software
 authors:
   - family-names: Hussain
