@@ -155,3 +155,9 @@ All episodes reached the cancellation.
 
 ## Limitations
 Stylized deterministic simulator only; the small-model runs (3-9B) use four scenario seeds (gemma2:9b three), the larger-model runs (14B, 32B) four and the extra families (v0.3.2) two, with 80 scenarios per seed, model and prompt and Ollama defaults; it does not model real concurrency, cancellation races, network timing, rollback, or framework-specific semantics. Do not present results as production measurements or safety guarantees.
+
+## Authors
+
+**Muzammal Hussain**
+
+Software engineer, data scientist and AI researcher based in Glasgow, United Kingdom (ORCID: [0009-0001-2570-5686](https://orcid.org/0009-0001-2570-5686)).
