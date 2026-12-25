@@ -1,6 +1,7 @@
 # Agent Cancellation Propagation Benchmark (ACPB)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24227759.svg)](https://doi.org/10.5281/zenodo.24227759)
+[![tests](https://github.com/MHKhan50/agent-cancellation-propagation-benchmark/actions/workflows/tests.yml/badge.svg)](https://github.com/MHKhan50/agent-cancellation-propagation-benchmark/actions/workflows/tests.yml)
 
 **Version:** 0.2.0 | **Research date:** 1 November 2026 | **Author:** Muzammal Hussain
 
