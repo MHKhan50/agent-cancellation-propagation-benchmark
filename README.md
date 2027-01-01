@@ -5,6 +5,13 @@
 
 **Version:** 0.2.0 | **Research date:** 1 November 2026 | **Author:** Muzammal Hussain
 
+## Install and run
+
+```bash
+pip install -r requirements.txt
+python run_benchmark.py
+```
+
 ## Research question
 When cancellation reaches a multi-step agent workflow, how do policies affect post-cancellation tool dispatches, orphaned calls, cancellation latency, and side effects?
 
