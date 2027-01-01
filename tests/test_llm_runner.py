@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import llm_runner as L  # noqa: E402
-from benchmark import generate_scenarios, simulate  # noqa: E402
+import llm_runner as L
+from benchmark import generate_scenarios, simulate
 
 
 def blind(model, msgs):

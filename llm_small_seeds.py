@@ -3,6 +3,7 @@ Wilson intervals, a CSV and a figure. gemma2:9b was run on seeds 23, 37 and 41."
 import csv
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np

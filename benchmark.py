@@ -12,18 +12,18 @@ from __future__ import annotations
 
 import csv
 import random
+from collections.abc import Iterable, Sequence
 from pathlib import Path
-from typing import Dict, Iterable, List, Sequence
 
 POLICIES = ("cooperative", "polling", "cancellation_blind", "shielded_section")
 FAILURE_MODES = ("user_cancel", "parent_timeout", "budget_exhausted")
 
-Row = Dict[str, object]
+Row = dict[str, object]
 
 
-def generate_scenarios(n: int = 1200, seeds: Sequence[int] = (11, 23, 37, 51, 73)) -> List[Row]:
+def generate_scenarios(n: int = 1200, seeds: Sequence[int] = (11, 23, 37, 51, 73)) -> list[Row]:
     """Generate `n` scenarios per seed. The same seeds always give the same rows."""
-    rows: List[Row] = []
+    rows: list[Row] = []
     for seed in seeds:
         rng = random.Random(seed)
         for i in range(n):
@@ -74,18 +74,18 @@ def simulate(row: Row, policy: str) -> Row:
     }
 
 
-def evaluate(rows: Iterable[Row]) -> List[Row]:
+def evaluate(rows: Iterable[Row]) -> list[Row]:
     """Run every policy on every scenario (paired design)."""
     return [{**r, **simulate(r, p)} for r in rows for p in POLICIES]
 
 
-def _mean(rows: List[Row], key: str) -> float:
+def _mean(rows: list[Row], key: str) -> float:
     return round(sum(float(x[key]) for x in rows) / len(rows), 4)
 
 
-def summarize(results: List[Row]) -> List[Row]:
+def summarize(results: list[Row]) -> list[Row]:
     """Per-policy means and rates."""
-    out: List[Row] = []
+    out: list[Row] = []
     for p in POLICIES:
         s = [r for r in results if r["policy"] == p]
         out.append({
@@ -100,7 +100,7 @@ def summarize(results: List[Row]) -> List[Row]:
     return out
 
 
-def write_csv(path: Path, rows: List[Row]) -> None:
+def write_csv(path: Path, rows: list[Row]) -> None:
     with Path(path).open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()

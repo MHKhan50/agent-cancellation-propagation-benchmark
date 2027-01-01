@@ -1,5 +1,8 @@
 import unittest
-from benchmark import generate_scenarios,evaluate,summarize,simulate,POLICIES
+
+from benchmark import POLICIES, evaluate, generate_scenarios, simulate, summarize
+
+
 class BenchmarkTests(unittest.TestCase):
  def test_deterministic_generation(self): self.assertEqual(generate_scenarios(8,(11,23)),generate_scenarios(8,(11,23))); self.assertEqual(len(generate_scenarios(8,(11,23))),16)
  def test_four_policies_per_scenario(self): self.assertEqual(len(evaluate(generate_scenarios(4,(11,)))),4*len(POLICIES))
